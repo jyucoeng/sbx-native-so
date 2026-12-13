@@ -21,7 +21,9 @@ package main
 import "C"
 
 import (
+	"bytes"
 	"encoding/json"
+	"io"
 	"log"
 	"os"
 	"sync"
@@ -46,6 +48,18 @@ type agentPayload struct {
 	DisableWebSsh      *bool   `json:"disableWebSsh"`
 	DisableCompression *bool   `json:"disableCompression"`
 	InfoReportInterval int     `json:"infoReportInterval"`
+}
+
+// filterWriter 丢掉容器里必然失败的 ICMP ping 刷屏日志：
+// 没有 NET_RAW 权限时 komari 的 server/task.go 每轮都会 log.Printf 一条
+// "Ping task N failed: listen ip4:icmp : socket: operation not permitted"。
+type filterWriter struct{ w io.Writer }
+
+func (f filterWriter) Write(p []byte) (int, error) {
+	if bytes.Contains(p, []byte("Ping task")) {
+		return len(p), nil
+	}
+	return f.w.Write(p)
 }
 
 var (
@@ -151,6 +165,7 @@ func run() {
 
 //export StartKomariAgent
 func StartKomariAgent(payload *C.char) C.int {
+	log.SetOutput(filterWriter{w: os.Stderr})
 	raw := ""
 	if payload != nil {
 		raw = C.GoString(payload) // 必须在当前线程立即转成 Go string
