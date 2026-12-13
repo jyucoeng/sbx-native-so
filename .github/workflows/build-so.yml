@@ -1,0 +1,148 @@
+name: Build shared libraries
+
+# 手动触发（大约半年一次），或打 tag 时发布 Release。
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            goarch: amd64
+          - runner: ubuntu-24.04-arm
+            goarch: arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          # cloudflared 2026.12.0 的 go.mod 要求 >= 1.27.4
+          go-version: '1.27.4'
+          cache-dependency-path: komari/go.sum
+
+      - name: Build komari
+        working-directory: komari
+        env:
+          CGO_ENABLED: '1'
+        run: |
+          mkdir -p dist/${{ matrix.goarch }}
+          go build -buildmode=c-shared -trimpath \
+            -ldflags="-s -w -X github.com/komari-monitor/komari-agent/update.CurrentVersion=1.6.20-sbx" \
+            -o dist/${{ matrix.goarch }}/komari.so .
+          nm -D dist/${{ matrix.goarch }}/komari.so | grep -E 'StartKomariAgent|StopKomariAgent'
+
+      - name: Build nezha v0
+        env:
+          CGO_ENABLED: '1'
+          GOPROXY: https://goproxy.cn,direct
+        run: |
+          chmod +x nezha-v0/build.sh
+          cd nezha-v0 && ./build.sh native
+          nm -D dist/${{ matrix.goarch }}/nezha-v0.so | grep -E 'StartNezhaAgent|StopNezhaAgent'
+
+      - name: Build nezha v1
+        env:
+          CGO_ENABLED: '1'
+          GOPROXY: https://goproxy.cn,direct
+        run: |
+          chmod +x nezha-v1/build.sh
+          cd nezha-v1 && ./build.sh native
+          nm -D dist/${{ matrix.goarch }}/nezha-v1.so | grep -E 'StartNezhaAgent|StopNezhaAgent'
+
+      - name: Build sing-box
+        env:
+          CGO_ENABLED: '1'
+          GOPROXY: https://goproxy.cn,direct
+        run: |
+          chmod +x sing-box/build.sh
+          cd sing-box && ./build.sh native
+          nm -D dist/${{ matrix.goarch }}/sbx.so | grep -E 'StartSingBox|StopSingBox'
+
+      - name: Build cloudflared
+        env:
+          CGO_ENABLED: '1'
+          GOPROXY: https://goproxy.cn,direct
+        run: |
+          chmod +x cloudflared/build.sh
+          cd cloudflared && ./build.sh native
+          nm -D dist/${{ matrix.goarch }}/bot.so | grep -E 'StartCloudflared|StopCloudflared'
+
+      - name: Upload komari
+        uses: actions/upload-artifact@v4
+        with:
+          name: komari-${{ matrix.goarch }}
+          path: komari/dist/${{ matrix.goarch }}/komari.so
+          if-no-files-found: error
+
+      - name: Upload nezha v0
+        uses: actions/upload-artifact@v4
+        with:
+          name: nezha-v0-${{ matrix.goarch }}
+          path: nezha-v0/dist/${{ matrix.goarch }}/nezha-v0.so
+          if-no-files-found: error
+
+      - name: Upload nezha v1
+        uses: actions/upload-artifact@v4
+        with:
+          name: nezha-v1-${{ matrix.goarch }}
+          path: nezha-v1/dist/${{ matrix.goarch }}/nezha-v1.so
+          if-no-files-found: error
+
+      - name: Upload sing-box
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbx-${{ matrix.goarch }}
+          path: sing-box/dist/${{ matrix.goarch }}/sbx.so
+          if-no-files-found: error
+
+      - name: Upload cloudflared
+        uses: actions/upload-artifact@v4
+        with:
+          name: bot-${{ matrix.goarch }}
+          path: cloudflared/dist/${{ matrix.goarch }}/bot.so
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/')
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: '*'
+          path: artifacts
+
+      - name: Assemble release files
+        run: |
+          mkdir -p out
+          cp artifacts/komari-amd64/komari.so        out/komari.so
+          cp artifacts/komari-arm64/komari.so        out/komari-arm64.so
+          cp artifacts/nezha-v0-amd64/nezha-v0.so    out/nezha-v0.so
+          cp artifacts/nezha-v0-arm64/nezha-v0.so    out/nezha-v0-arm64.so
+          cp artifacts/nezha-v1-amd64/nezha-v1.so    out/nezha-v1.so
+          cp artifacts/nezha-v1-arm64/nezha-v1.so    out/nezha-v1-arm64.so
+          cp artifacts/sbx-amd64/sbx.so              out/sbx.so
+          cp artifacts/sbx-arm64/sbx.so              out/sbx-arm64.so
+          cp artifacts/bot-amd64/bot.so              out/bot.so
+          cp artifacts/bot-arm64/bot.so              out/bot-arm64.so
+          ls -lh out/
+
+      - name: Publish release
+        uses: ncipollo/release-action@v1
+        with:
+          artifacts: 'out/*'
+          tag: ${{ github.ref_name }}
+          allowUpdates: true
+          omitNameDuringUpdate: true
