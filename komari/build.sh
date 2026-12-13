@@ -41,7 +41,7 @@ build() {
   echo ">> GOOS=${goos} GOARCH=${goarch} CC=${cc:-default} komari=${VERSION}"
   GOOS="$goos" GOARCH="$goarch" CC="$cc" \
     go build -buildmode=c-shared -trimpath \
-      -ldflags="-s -w -X github.com/komari-monitor/komari-agent/update.CurrentVersion=${VERSION}-sbx" \
+      -ldflags="-s -w -X github.com/komari-monitor/komari-agent/update.CurrentVersion=${VERSION}" \
       -o "$out" .
   echo "   -> $out ($(du -h "$out" | cut -f1))"
 }
