@@ -42,6 +42,13 @@ ko  -e https://<panel> -t <token> -i 3.0 --month-rotate 1 -u --disable-auto-upda
 
 下载后 gzip 解压、`chmod +x` 即可执行，均为静态链接（`CGO_ENABLED=0`）。
 
+| 二进制 | 构建脚本 | 备注 |
+| --- | --- | --- |
+| `sbx-bin` | 官方 `cmd/sing-box`（`-tags with_quic,with_utls,with_wireguard,with_gvisor`） | |
+| `bot-bin` | 官方 `cmd/cloudflared` | |
+| `nz-bin` | 官方 `cmd/agent` | |
+| `ko-bin` | [komari/build-bin.sh](komari/build-bin.sh) | 构建时删掉 `server/task.go` 里刷屏的 `Ping task N failed`（容器无 `NET_RAW`，ICMP 必然失败） |
+
 ## 版本约定
 
 | 库 | 构建变量 | 默认 | 面板显示 |
