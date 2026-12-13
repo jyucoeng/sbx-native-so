@@ -161,12 +161,12 @@ jobs:
       - name: Assemble release files
         run: |
           mkdir -p out
-          cp artifacts/komari-amd64/komari.so        out/komari.so
-          cp artifacts/komari-arm64/komari.so        out/komari-arm64.so
-          cp artifacts/nezha-v0-amd64/nezha-v0.so    out/nezha-v0.so
-          cp artifacts/nezha-v0-arm64/nezha-v0.so    out/nezha-v0-arm64.so
-          cp artifacts/nezha-v1-amd64/nezha-v1.so    out/nezha-v1.so
-          cp artifacts/nezha-v1-arm64/nezha-v1.so    out/nezha-v1-arm64.so
+          cp artifacts/komari-amd64/komari.so        out/ko.so
+          cp artifacts/komari-arm64/komari.so        out/ko-arm64.so
+          cp artifacts/nezha-v0-amd64/nezha-v0.so    out/nz-v0.so
+          cp artifacts/nezha-v0-arm64/nezha-v0.so    out/nz-v0-arm64.so
+          cp artifacts/nezha-v1-amd64/nezha-v1.so    out/nz-v1.so
+          cp artifacts/nezha-v1-arm64/nezha-v1.so    out/nz-v1-arm64.so
           cp artifacts/sbx-amd64/sbx.so              out/sbx.so
           cp artifacts/sbx-arm64/sbx.so              out/sbx-arm64.so
           cp artifacts/bot-amd64/bot.so              out/bot.so

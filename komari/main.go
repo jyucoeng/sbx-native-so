@@ -59,6 +59,10 @@ func (f filterWriter) Write(p []byte) (int, error) {
 	if bytes.Contains(p, []byte("Ping task")) {
 		return len(p), nil
 	}
+	// 上游启动时会打 "Komari Agent <ver>"，这里替换成缩写
+	if bytes.Contains(p, []byte("Komari Agent")) {
+		p = bytes.ReplaceAll(p, []byte("Komari Agent"), []byte("ko agent"))
+	}
 	return f.w.Write(p)
 }
 
@@ -144,7 +148,7 @@ func run() {
 		}
 	}
 
-	log.Println("Komari Agent", update.CurrentVersion, "->", cfg.Endpoint)
+	log.Println("ko agent", update.CurrentVersion, "->", cfg.Endpoint)
 
 	// 基础信息（CPU/内存/磁盘/IP/版本）后台周期上报。
 	go server.DoUploadBasicInfoWorks()

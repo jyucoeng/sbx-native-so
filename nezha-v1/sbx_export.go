@@ -85,7 +85,7 @@ func StartNezhaAgent(payload *C.char) C.int {
 	var p sbxPayload
 	if raw != "" {
 		if err := json.Unmarshal([]byte(raw), &p); err != nil {
-			log.Println("nezha-v1 invalid payload:", err)
+			log.Println("nz-v1 invalid payload:", err)
 			return 1
 		}
 	}
@@ -93,7 +93,7 @@ func StartNezhaAgent(payload *C.char) C.int {
 	if p.Config != "" {
 		// 主路径：与上游 `--config` 完全一致
 		if err := preRun(p.Config); err != nil {
-			log.Println("nezha-v1 preRun failed:", err)
+			log.Println("nz-v1 preRun failed:", err)
 			return 1
 		}
 	} else {
@@ -107,13 +107,13 @@ func StartNezhaAgent(payload *C.char) C.int {
 	// 上游自更新会试图替换那个二进制，必须无条件禁用。
 	agentConfig.DisableAutoUpdate = true
 	if agentConfig.Server == "" || agentConfig.ClientSecret == "" {
-		log.Println("nezha-v1: server / client_secret is empty, refusing to start")
+		log.Println("nz-v1: server / client_secret is empty, refusing to start")
 		return 1
 	}
 	publishRuntimeConfig(agentConfig)
 
 	sbxOnce.Do(func() {
-		log.Println("nezha-v1 agent starting ->", agentConfig.Server)
+		log.Println("nz-v1 agent starting ->", agentConfig.Server)
 		go run()
 	})
 	return 0
