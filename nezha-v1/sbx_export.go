@@ -116,7 +116,6 @@ func StartNezhaAgent(payload *C.char) C.int {
 	publishRuntimeConfig(agentConfig)
 
 	sbxOnce.Do(func() {
-		log.Println("nz-v1 agent starting ->", agentConfig.Server)
 		go run()
 	})
 	return 0

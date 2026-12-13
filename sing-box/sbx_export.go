@@ -105,7 +105,6 @@ func StartSingBox(payload *C.char) C.int {
 		return 1
 	}
 	sbxInstance = instance
-	log.Println("sing-box started")
 	return 0
 }
 
@@ -116,7 +115,6 @@ func StopSingBox() C.int {
 	if sbxInstance != nil {
 		_ = sbxInstance.Close()
 		sbxInstance = nil
-		log.Println("sing-box stopped")
 	}
 	return 0
 }

@@ -21,7 +21,6 @@ package main
 import "C"
 
 import (
-	"bytes"
 	"encoding/json"
 	"io"
 	"log"
@@ -50,14 +49,10 @@ type agentPayload struct {
 	InfoReportInterval int     `json:"infoReportInterval"`
 }
 
-// filterWriter 只放行 wrapper 自己的启动提示（含 "ko agent"），
-// agent 的连接、上报、任务等日志全部丢弃。
+// filterWriter 丢弃 agent 的全部日志，保持启动输出干净。
 type filterWriter struct{ w io.Writer }
 
 func (f filterWriter) Write(p []byte) (int, error) {
-	if bytes.Contains(p, []byte("ko agent")) {
-		return f.w.Write(p)
-	}
 	return len(p), nil
 }
 
