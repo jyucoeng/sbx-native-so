@@ -36,6 +36,8 @@ SRC=$(ls -d "$WORK"/komari-agent-* | head -1)
 
 # 去掉 ICMP ping 失败刷屏
 sed -i '/Ping task %d failed/d' "$SRC/server/task.go"
+# 去掉每 5 分钟一次的 IP 探测日志
+sed -i '/Get IPV4 Success/d;/Get IPV6 Success/d' "$SRC/monitoring/unit/ip.go"
 
 build() {
   local goos="$1" goarch="$2" cc="$3"
