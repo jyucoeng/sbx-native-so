@@ -7,29 +7,36 @@
 
 ## 目录
 
-| 目录 | 产物 | 上游 | 导出符号 |
+| 目录 | 产物（Release 资产名） | 上游 | 导出符号 |
 | --- | --- | --- | --- |
-| `komari/` | `komari.so` | [komari-agent](https://github.com/komari-monitor/komari-agent) 1.6.20 | `StartKomariAgent` / `StopKomariAgent` |
-| `nezha-v1/` | `nezha-v1.so` | [nezhahq/agent](https://github.com/nezhahq/agent) v2.5.2 | `StartNezhaAgent` / `StopNezhaAgent` |
-| `nezha-v0/` | `nezha-v0.so` | [nezhahq/agent](https://github.com/nezhahq/agent) v0.18.5 | `StartNezhaAgent` / `StopNezhaAgent` |
-| `sing-box/` | `sbx.so` | [SagerNet/sing-box](https://github.com/SagerNet/sing-box) v1.13.14 | `StartSingBox` / `StopSingBox` |
-| `cloudflared/` | `bot.so` | [cloudflare/cloudflared](https://github.com/cloudflare/cloudflared) 2026.12.0 | `StartCloudflared` / `StopCloudflared` |
+| `komari/` | `ko.so` / `ko-arm64.so` | [komari-agent](https://github.com/komari-monitor/komari-agent) 1.6.20 | `StartKomariAgent` / `StopKomariAgent` |
+| `nezha-v1/` | `nz-v1.so` / `nz-v1-arm64.so` | [nezhahq/agent](https://github.com/nezhahq/agent) v2.5.2 | `StartNezhaAgent` / `StopNezhaAgent` |
+| `nezha-v0/` | `nz-v0.so` / `nz-v0-arm64.so` | [nezhahq/agent](https://github.com/nezhahq/agent) v0.18.5 | `StartNezhaAgent` / `StopNezhaAgent` |
+| `sing-box/` | `sbx.so` / `sbx-arm64.so` | [SagerNet/sing-box](https://github.com/SagerNet/sing-box) v1.13.14 | `StartSingBox` / `StopSingBox` |
+| `cloudflared/` | `bot.so` / `bot-arm64.so` | [cloudflare/cloudflared](https://github.com/cloudflare/cloudflared) 2026.12.0 | `StartCloudflared` / `StopCloudflared` |
 
-其中 `sing-box` 和 `cloudflared` 上游没有 c-shared 支持（`cshared` 只是私有 build tag），
+`sing-box` 和 `cloudflared` 上游没有 c-shared 支持（`cshared` 只是私有 build tag），
 这里的导出层是用它们的公开 API 自己套的，不改上游源码。
 
 ## 版本约定
 
-| 库 | 环境变量 | 默认 |
-| --- | --- | --- |
-| komari | `KOMARI_AGENT_VERSION` | `1.6.20` |
-| nezha v1 | `NEZHA_V1_VERSION` | `v2.5.2` |
-| nezha v0 | `NEZHA_V0_VERSION` | `v0.18.5` |
-| sing-box | `SING_BOX_VERSION` | `v1.13.14`（对齐 `singbox-tools/sb.sh`） |
-| cloudflared | `CLOUDFLARED_VERSION` | `2026.12.0` |
+| 库 | 构建变量 | 默认 | 面板显示 |
+| --- | --- | --- | --- |
+| komari | `KOMARI_AGENT_VERSION` | `1.6.20` | `1.6.20` |
+| nezha v1 | `NEZHA_V1_VERSION` | `v2.5.2` | `2.5.2`（去掉 `v`） |
+| nezha v0 | `NEZHA_V0_VERSION` | `v0.18.5` | `0.18.5` |
+| sing-box | `SING_BOX_VERSION` | `v1.13.14`（对齐 `singbox-tools/sb.sh`） | — |
+| cloudflared | `CLOUDFLARED_VERSION` | `2026.12.0` | `2026.12.0` |
 
-本地构建直接给环境变量；CI 则到 **Actions → Build shared libraries → Run workflow**，
-五个框都已预填上面的默认值，只改你要换的那个即可，留空/不改就用默认。
+上报给面板的版本号可以单独覆盖：
+
+```bash
+NEZHA_V1_VERSION=v2.5.2 NEZHA_V1_DISPLAY_VERSION=9.9.9 ./nezha-v1/build.sh linux
+NEZHA_V0_DISPLAY_VERSION=0.18.5 ./nezha-v0/build.sh linux
+```
+
+本地构建直接给环境变量；CI 到 **Actions → Build shared libraries → Run workflow**，
+版本输入框都已预填默认值，只改要换的那个即可。
 
 ```bash
 KOMARI_AGENT_VERSION=1.2.5 ./komari/build.sh linux
@@ -41,8 +48,6 @@ SING_BOX_VERSION=v1.13.16 ./sing-box/build.sh linux
 
 ## 构建
 
-本地：
-
 ```bash
 cd <name>
 ./build.sh            # 当前平台
@@ -51,18 +56,39 @@ cd <name>
 
 CI：手动触发 `Build shared libraries`，或打 tag（`v*`）发布 Release。
 
-> 注意：cloudflared 2026.12.0 要求 Go ≥ 1.27.4。
+> cloudflared 2026.12.0 要求 **Go ≥ 1.27.4**。
+
+## 构建时的日志裁剪
+
+探针库在注入导出层时会顺带改上游源码，目的是让宿主端输出保持干净（`sed` 写在各自 `build.sh` 里）：
+
+**nezha-v1**
+
+| 处理 | 说明 |
+| --- | --- |
+| `NEZHA@` → `NZ@` | 日志前缀去标识化 |
+| 删除 `正在更新本地缓存IP信息` | 每轮刷一次的固定日志 |
+| 删除 `ICMP-Ping Task: Pinging` / `TCP-Ping Task: Pinging` | 面板每 30 秒下发三网延迟检测，会刷三行 |
+| `logger.SetEnable(false)`（wrapper 内） | 运行期所有 agent 日志静默 |
+| 版本去掉 `v` 前缀 | 面板显示 `2.5.2` 而不是 `v2.5.2` |
+
+**komari**
+
+| 处理 | 说明 |
+| --- | --- |
+| 版本去掉 `-sbx` 后缀 | 面板显示 `1.6.20` |
+| `filterWriter` 丢弃全部日志（wrapper 内） | 运行期零输出 |
 
 ## Release 资产命名
 
-不带版本号，版本记录在 Release 备注里：
+**不带版本号**，版本记录在 Release 备注里：
 
 ```
-komari.so        komari-arm64.so
-nezha-v1.so      nezha-v1-arm64.so
-nezha-v0.so      nezha-v0-arm64.so
-sbx.so           sbx-arm64.so
-bot.so           bot-arm64.so
+ko.so          ko-arm64.so
+nz-v1.so       nz-v1-arm64.so
+nz-v0.so       nz-v0-arm64.so
+sbx.so         sbx-arm64.so
+bot.so         bot-arm64.so
 ```
 
 ## 在 sbx-native 中引用
@@ -71,4 +97,22 @@ bot.so           bot-arm64.so
 https://github.com/jyucoeng/sbx-native-so/releases/latest/download/<资产名>
 ```
 
-Java 版通过 `releaseLib()` 使用；node / python 在验证稳定后切换。
+Java / Node / Python 三版都通过各自的 `releaseLib()` 使用；
+`SO_BASE_URL` 可以把整个基地址指向镜像。
+
+## 已知兼容性问题
+
+**JDK 25 下加载会 SIGILL 崩溃**：
+
+```
+SIGILL (0x4) at pc=...
+Problematic frame:
+C  [bot.so+...]  x_cgo_sigaction+0x5
+```
+
+原因是 Go runtime 在 c-shared 初始化时安装信号处理器（`x_cgo_sigaction`），
+与 JDK 25 的 JVM 信号处理冲突。Java 17/21 正常。
+
+可选的处理方向：
+- 启动命令加 `-Xrs`（让 JVM 少接管信号），需先验证是否有效；
+- 或把对应库改为子进程方式运行（官方二进制 + `ProcessBuilder`），彻底隔离两个 runtime。
