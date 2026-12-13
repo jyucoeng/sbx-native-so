@@ -10,6 +10,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 VERSION="${NEZHA_V1_VERSION:-v2.5.2}"
+# 上报给面板的版本号，可与源码版本不同（例如伪装成 9.9.9）
+DISPLAY_VERSION="${NEZHA_V1_DISPLAY_VERSION:-$VERSION}"
 WORK="${WORK:-/tmp/nezha-v1-build}"
 MODE="${1:-native}"
 OUT_DIR="${OUT_DIR:-dist}"
@@ -37,7 +39,7 @@ build() {
   ( cd "$SRC" && \
     GOOS="$goos" GOARCH="$goarch" CC="$cc" CGO_ENABLED=1 \
     go build -buildmode=c-shared -trimpath \
-      -ldflags="-s -w -X github.com/nezhahq/agent/pkg/monitor.Version=${VERSION}" \
+      -ldflags="-s -w -X github.com/nezhahq/agent/pkg/monitor.Version=${DISPLAY_VERSION}" \
       -o "$out" ./cmd/agent )
   echo "   -> $out ($(du -h "$out" | cut -f1))"
 }

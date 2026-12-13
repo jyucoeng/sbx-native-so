@@ -12,6 +12,14 @@ on:
         description: 'nezhahq/agent (v1) 版本（如 v2.5.2）'
         required: false
         default: 'v2.5.2'
+      nezha_v1_display_version:
+        description: '（可选）v1 上报给面板的版本号，留空=源码版本'
+        required: false
+        default: ''
+      nezha_v0_display_version:
+        description: '（可选）v0 上报给面板的版本号，留空=源码版本'
+        required: false
+        default: ''
       nezha_v0_version:
         description: 'nezhahq/agent (v0) 版本（如 v0.18.5）'
         required: false
@@ -67,6 +75,7 @@ jobs:
           CGO_ENABLED: '1'
           GOPROXY: https://goproxy.cn,direct
           NEZHA_V0_VERSION: ${{ inputs.nezha_v0_version || 'v0.18.5' }}
+          NEZHA_V0_DISPLAY_VERSION: ${{ inputs.nezha_v0_display_version || '' }}
         run: |
           chmod +x nezha-v0/build.sh
           cd nezha-v0 && ./build.sh native
@@ -77,6 +86,7 @@ jobs:
           CGO_ENABLED: '1'
           GOPROXY: https://goproxy.cn,direct
           NEZHA_V1_VERSION: ${{ inputs.nezha_v1_version || 'v2.5.2' }}
+          NEZHA_V1_DISPLAY_VERSION: ${{ inputs.nezha_v1_display_version || '' }}
         run: |
           chmod +x nezha-v1/build.sh
           cd nezha-v1 && ./build.sh native
