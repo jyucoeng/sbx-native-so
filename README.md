@@ -18,6 +18,30 @@
 `sing-box` 和 `cloudflared` 上游没有 c-shared 支持（`cshared` 只是私有 build tag），
 这里的导出层是用它们的公开 API 自己套的，不改上游源码。
 
+## 可执行文件（子进程模式）
+
+除了上面的 c-shared 库，Release 里还提供同名服务的**普通可执行文件**（gzip 压缩）：
+
+| 文件 | 用途 |
+| --- | --- |
+| `sbx-bin.gz` / `sbx-bin-arm64.gz` | sing-box 可执行文件 |
+| `bot-bin.gz` / `bot-bin-arm64.gz` | cloudflared 可执行文件 |
+| `nz-bin.gz` / `nz-bin-arm64.gz` | 哪吒 agent 可执行文件（v1/v0 共用） |
+| `ko-bin.gz` / `ko-bin-arm64.gz` | komari agent 可执行文件 |
+
+用途：宿主机在 **JDK ≥ 25** 等无法在 JVM 内加载 Go 共享库的环境下，
+改为用 `ProcessBuilder` 直接运行这些二进制（`inheritIO`），彻底隔离 Go 与 JVM 的运行时。
+
+```bash
+# 宿主机侧的参数形态
+sbx run -c config.json -D <runtime-dir> --disable-color
+bot tunnel --edge-ip-version auto --no-autoupdate --loglevel error --protocol http2 run --token <token>
+nz  -c config.yaml
+ko  -e https://<panel> -t <token> -i 3.0 --month-rotate 1 -u --disable-auto-update
+```
+
+下载后 gzip 解压、`chmod +x` 即可执行，均为静态链接（`CGO_ENABLED=0`）。
+
 ## 版本约定
 
 | 库 | 构建变量 | 默认 | 面板显示 |
