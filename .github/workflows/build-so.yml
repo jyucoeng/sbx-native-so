@@ -3,6 +3,27 @@ name: Build shared libraries
 # 手动触发（大约半年一次），或打 tag 时发布 Release。
 on:
   workflow_dispatch:
+    inputs:
+      komari_version:
+        description: 'komari-agent 版本（如 1.6.20）；留空用默认'
+        required: false
+        default: '1.6.20'
+      nezha_v1_version:
+        description: 'nezhahq/agent (v1) 版本（如 v2.5.2）'
+        required: false
+        default: 'v2.5.2'
+      nezha_v0_version:
+        description: 'nezhahq/agent (v0) 版本（如 v0.18.5）'
+        required: false
+        default: 'v0.18.5'
+      sing_box_version:
+        description: 'sing-box 版本（如 v1.13.14）'
+        required: false
+        default: 'v1.13.14'
+      cloudflared_version:
+        description: 'cloudflared 版本（如 2026.12.0）'
+        required: false
+        default: '2026.12.0'
   push:
     tags: ['v*']
 
@@ -35,17 +56,17 @@ jobs:
         working-directory: komari
         env:
           CGO_ENABLED: '1'
+          KOMARI_AGENT_VERSION: ${{ inputs.komari_version || '1.6.20' }}
         run: |
-          mkdir -p dist/${{ matrix.goarch }}
-          go build -buildmode=c-shared -trimpath \
-            -ldflags="-s -w -X github.com/komari-monitor/komari-agent/update.CurrentVersion=1.6.20-sbx" \
-            -o dist/${{ matrix.goarch }}/komari.so .
+          chmod +x build.sh
+          ./build.sh native
           nm -D dist/${{ matrix.goarch }}/komari.so | grep -E 'StartKomariAgent|StopKomariAgent'
 
       - name: Build nezha v0
         env:
           CGO_ENABLED: '1'
           GOPROXY: https://goproxy.cn,direct
+          NEZHA_V0_VERSION: ${{ inputs.nezha_v0_version || 'v0.18.5' }}
         run: |
           chmod +x nezha-v0/build.sh
           cd nezha-v0 && ./build.sh native
@@ -55,6 +76,7 @@ jobs:
         env:
           CGO_ENABLED: '1'
           GOPROXY: https://goproxy.cn,direct
+          NEZHA_V1_VERSION: ${{ inputs.nezha_v1_version || 'v2.5.2' }}
         run: |
           chmod +x nezha-v1/build.sh
           cd nezha-v1 && ./build.sh native
@@ -64,6 +86,7 @@ jobs:
         env:
           CGO_ENABLED: '1'
           GOPROXY: https://goproxy.cn,direct
+          SING_BOX_VERSION: ${{ inputs.sing_box_version || 'v1.13.14' }}
         run: |
           chmod +x sing-box/build.sh
           cd sing-box && ./build.sh native
@@ -73,6 +96,7 @@ jobs:
         env:
           CGO_ENABLED: '1'
           GOPROXY: https://goproxy.cn,direct
+          CLOUDFLARED_VERSION: ${{ inputs.cloudflared_version || '2026.12.0' }}
         run: |
           chmod +x cloudflared/build.sh
           cd cloudflared && ./build.sh native

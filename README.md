@@ -20,11 +20,24 @@
 
 ## 版本约定
 
-- **komari**：`KOMARI_AGENT_VERSION`，默认跟上游最新稳定版
-- **nezha v1**：`NEZHA_V1_VERSION`，默认 `v2.5.2`（v1/v2 对 dashboard v1 通用）
-- **nezha v0**：`NEZHA_V0_VERSION`，默认 `v0.18.5`
-- **sing-box**：`SING_BOX_VERSION`，默认 `v1.13.14`（对齐 `singbox-tools/sb.sh`）
-- **cloudflared**：`CLOUDFLARED_VERSION`，默认 `2026.12.0`
+| 库 | 环境变量 | 默认 |
+| --- | --- | --- |
+| komari | `KOMARI_AGENT_VERSION` | `1.6.20` |
+| nezha v1 | `NEZHA_V1_VERSION` | `v2.5.2` |
+| nezha v0 | `NEZHA_V0_VERSION` | `v0.18.5` |
+| sing-box | `SING_BOX_VERSION` | `v1.13.14`（对齐 `singbox-tools/sb.sh`） |
+| cloudflared | `CLOUDFLARED_VERSION` | `2026.12.0` |
+
+本地构建直接给环境变量；CI 则到 **Actions → Build shared libraries → Run workflow**，
+五个框都已预填上面的默认值，只改你要换的那个即可，留空/不改就用默认。
+
+```bash
+KOMARI_AGENT_VERSION=1.2.5 ./komari/build.sh linux
+SING_BOX_VERSION=v1.13.16 ./sing-box/build.sh linux
+```
+
+> `komari-agent` 的 tag 没有 `v` 前缀，Go 模块不能直接引用版本号，
+> `komari/build.sh` 会先经 GitHub API 把 tag 解析成 commit 再 `go get`。
 
 ## 构建
 
