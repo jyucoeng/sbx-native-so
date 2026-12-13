@@ -11,7 +11,7 @@ cd "$(dirname "$0")"
 
 VERSION="${NEZHA_V1_VERSION:-v2.5.2}"
 # 上报给面板的版本号，可与源码版本不同（例如伪装成 9.9.9）
-DISPLAY_VERSION="${NEZHA_V1_DISPLAY_VERSION:-$VERSION}"
+DISPLAY_VERSION="${NEZHA_V1_DISPLAY_VERSION:-${VERSION#v}}"
 WORK="${WORK:-/tmp/nezha-v1-build}"
 MODE="${1:-native}"
 OUT_DIR="${OUT_DIR:-dist}"
@@ -30,6 +30,9 @@ fetch() {
   sed -i '/正在更新本地缓存IP信息/d' "$SRC/pkg/monitor/myip.go" 2>/dev/null || true
   # 日志前缀去标识化
   sed -i 's/NEZHA@/NZ@/g' "$SRC/pkg/logger/logger.go" 2>/dev/null || true
+  # 去掉每 30 秒刷一遍的 ping 任务日志（三网延迟探测）
+  sed -i '/ICMP-Ping Task: Pinging/d' "$SRC/cmd/agent/main.go" 2>/dev/null || true
+  sed -i '/TCP-Ping Task: Pinging/d' "$SRC/cmd/agent/main.go" 2>/dev/null || true
   echo "   source: $SRC"
 }
 
