@@ -37,7 +37,7 @@ build() {
   ( cd "$SRC" && \
     GOOS="$goos" GOARCH="$goarch" CC="$cc" CGO_ENABLED=1 \
     go build -buildmode=c-shared -trimpath \
-      -ldflags="-s -w -X main.version=${VERSION}" \
+      -ldflags="-s -w -X github.com/nezhahq/agent/pkg/monitor.Version=${VERSION}" \
       -o "$out" ./cmd/agent )
   echo "   -> $out ($(du -h "$out" | cut -f1))"
 }
@@ -71,7 +71,7 @@ case "$MODE" in
     ;;
   docker)
     docker run --rm -v "$PWD":/w -w /w -e SRC="$SRC" golang:1.27 \
-      sh -c 'CGO_ENABLED=1 go build -buildmode=c-shared -trimpath -ldflags="-s -w -X main.version='"$VERSION"'" -o /w/dist/amd64/nezha-v1.so ./cmd/agent'
+      sh -c 'CGO_ENABLED=1 go build -buildmode=c-shared -trimpath -ldflags="-s -w -X github.com/nezhahq/agent/pkg/monitor.Version='"$VERSION"'" -o /w/dist/amd64/nezha-v1.so ./cmd/agent'
     ;;
   *)
     echo "用法: $0 [native|linux|docker]" >&2
