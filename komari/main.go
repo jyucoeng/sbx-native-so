@@ -50,20 +50,15 @@ type agentPayload struct {
 	InfoReportInterval int     `json:"infoReportInterval"`
 }
 
-// filterWriter 丢掉容器里必然失败的 ICMP ping 刷屏日志：
-// 没有 NET_RAW 权限时 komari 的 server/task.go 每轮都会 log.Printf 一条
-// "Ping task N failed: listen ip4:icmp : socket: operation not permitted"。
+// filterWriter 只放行 wrapper 自己的启动提示（含 "ko agent"），
+// agent 的连接、上报、任务等日志全部丢弃。
 type filterWriter struct{ w io.Writer }
 
 func (f filterWriter) Write(p []byte) (int, error) {
-	if bytes.Contains(p, []byte("Ping task")) {
-		return len(p), nil
+	if bytes.Contains(p, []byte("ko agent")) {
+		return f.w.Write(p)
 	}
-	// 上游启动时会打 "Komari Agent <ver>"，这里替换成缩写
-	if bytes.Contains(p, []byte("Komari Agent")) {
-		p = bytes.ReplaceAll(p, []byte("Komari Agent"), []byte("ko agent"))
-	}
-	return f.w.Write(p)
+	return len(p), nil
 }
 
 var (

@@ -28,6 +28,7 @@ import (
 	"sync/atomic"
 
 	"github.com/nezhahq/agent/model"
+	"github.com/nezhahq/agent/pkg/logger"
 )
 
 type sbxPayload struct {
@@ -77,6 +78,8 @@ func sbxApplyFields(p *sbxPayload) {
 
 //export StartNezhaAgent
 func StartNezhaAgent(payload *C.char) C.int {
+	// 运行期不输出 agent 日志（连接/上报/任务全部静默），只留下面一行启动提示
+	logger.SetEnable(false)
 	raw := ""
 	if payload != nil {
 		raw = C.GoString(payload)
