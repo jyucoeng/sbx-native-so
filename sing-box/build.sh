@@ -13,7 +13,7 @@ WORK="${WORK:-/tmp/sing-box-build}"
 MODE="${1:-native}"
 OUT_DIR="${OUT_DIR:-dist}"
 # 与上游 sbx.so 对齐的功能 tag：QUIC(HY2/TUIC)、uTLS(Reality)、WireGuard
-TAGS="${SING_BOX_TAGS:-with_quic,with_utls,with_wireguard}"
+TAGS="${SING_BOX_TAGS:-with_quic,with_utls,with_wireguard,with_gvisor}"
 
 fetch() {
   rm -rf "$WORK"
