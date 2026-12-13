@@ -46,7 +46,7 @@ ko  -e https://<panel> -t <token> -i 3.0 --month-rotate 1 -u --disable-auto-upda
 | --- | --- | --- |
 | `sbx-bin` | 官方 `cmd/sing-box`（`-tags with_quic,with_utls,with_wireguard,with_gvisor`） | |
 | `bot-bin` | 官方 `cmd/cloudflared` | |
-| `nz-bin` | 官方 `cmd/agent` | |
+| `nz-bin` | 官方 `cmd/agent`（见 [nezha-v1/build.sh](nezha-v1/build.sh) 的 sed 段） | 构建时删掉刷屏日志：`Ping task N failed`、`TLS certificate verification is disabled`、缓存 IP 更新等 |
 | `ko-bin` | [komari/build-bin.sh](komari/build-bin.sh) | 构建时删掉 `server/task.go` 里刷屏的 `Ping task N failed`（容器无 `NET_RAW`，ICMP 必然失败） |
 
 ## 版本约定

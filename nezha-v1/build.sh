@@ -33,6 +33,9 @@ fetch() {
   # 去掉每 30 秒刷一遍的 ping 任务日志（三网延迟探测）
   sed -i '/ICMP-Ping Task: Pinging/d' "$SRC/cmd/agent/main.go" 2>/dev/null || true
   sed -i '/TCP-Ping Task: Pinging/d' "$SRC/cmd/agent/main.go" 2>/dev/null || true
+  # 去掉 insecure_tls 每次连接都刷的证书警告（连同该文件已不再使用的 log import）
+  sed -i '/TLS certificate verification is disabled/d' "$SRC/cmd/agent/connection_config.go" 2>/dev/null || true
+  sed -i '/^\t"log"$/d' "$SRC/cmd/agent/connection_config.go" 2>/dev/null || true
   echo "   source: $SRC"
 }
 
