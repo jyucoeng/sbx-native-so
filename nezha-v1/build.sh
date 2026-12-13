@@ -26,6 +26,8 @@ fetch() {
   tar -C "$WORK" -xzf "$WORK/src.tar.gz"
   SRC=$(ls -d "$WORK"/agent-* | head -1)
   cp sbx_export.go "$SRC/cmd/agent/sbx_export.go"
+  # 去掉每轮都会刷一次的缓存更新日志（内容固定，无信息量）
+  sed -i '/正在更新本地缓存IP信息/d' "$SRC/pkg/monitor/myip.go" 2>/dev/null || true
   echo "   source: $SRC"
 }
 
