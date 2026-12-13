@@ -4,7 +4,7 @@
 
 ## 为什么需要自己编
 
-上游分发站（`amd64.oooen.com/agent.so`）那个文件是把 v0 agent **整包**编成了 c-shared，
+第三方分发站那份 `agent.so` 是把 v0 agent **整包**编成了 c-shared，
 但没有 `//export` 入口——`dlopen` 能成功，`dlsym("StartNezhaAgent")` 却拿不到，
 koffi/ctypes 一调用就会抛异常并带走整个进程。
 
