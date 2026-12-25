@@ -125,7 +125,7 @@ jobs:
           (cd nezha-v1 && bash ./build-bin.sh native)
           (cd sing-box && bash ./build-bin.sh native)
           (cd cloudflared && bash ./build-bin.sh native)
-          ls -lh dist-bin/*/*.gz
+          ls -lh */dist-bin/*/*.gz
 
       - name: Upload binaries
         uses: actions/upload-artifact@v4
