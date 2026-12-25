@@ -112,6 +112,28 @@ jobs:
           cd cloudflared && ./build.sh native
           nm -D dist/${{ matrix.goarch }}/bot.so | grep -E 'StartCloudflared|StopCloudflared'
 
+      - name: Build binaries (child-process mode)
+        env:
+          CGO_ENABLED: '0'
+          GOPROXY: https://goproxy.cn,direct
+          KOMARI_AGENT_VERSION: ${{ inputs.komari_version || '1.6.20' }}
+          NEZHA_V1_VERSION: ${{ inputs.nezha_v1_version || 'v2.5.2' }}
+          SING_BOX_VERSION: ${{ inputs.sing_box_version || 'v1.13.14' }}
+          CLOUDFLARED_VERSION: ${{ inputs.cloudflared_version || '2026.12.0' }}
+        run: |
+          (cd komari && bash ./build-bin.sh native)
+          (cd nezha-v1 && bash ./build-bin.sh native)
+          (cd sing-box && bash ./build-bin.sh native)
+          (cd cloudflared && bash ./build-bin.sh native)
+          ls -lh dist-bin/*/*.gz
+
+      - name: Upload binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: bins-${{ matrix.goarch }}
+          path: '*/dist-bin/*/*.gz'
+          if-no-files-found: error
+
       - name: Upload komari
         uses: actions/upload-artifact@v4
         with:
@@ -171,6 +193,14 @@ jobs:
           cp artifacts/sbx-arm64/sbx.so              out/sbx-arm64.so
           cp artifacts/bot-amd64/bot.so              out/bot.so
           cp artifacts/bot-arm64/bot.so              out/bot-arm64.so
+          cp artifacts/bins-amd64/amd64/sbx-bin.gz      out/sbx-bin.gz
+          cp artifacts/bins-arm64/arm64/sbx-bin-arm64.gz out/sbx-bin-arm64.gz
+          cp artifacts/bins-amd64/amd64/bot-bin.gz      out/bot-bin.gz
+          cp artifacts/bins-arm64/arm64/bot-bin-arm64.gz out/bot-bin-arm64.gz
+          cp artifacts/bins-amd64/amd64/nz-bin.gz       out/nz-bin.gz
+          cp artifacts/bins-arm64/arm64/nz-bin-arm64.gz out/nz-bin-arm64.gz
+          cp artifacts/bins-amd64/amd64/ko-bin.gz       out/ko-bin.gz
+          cp artifacts/bins-arm64/arm64/ko-bin-arm64.gz out/ko-bin-arm64.gz
           ls -lh out/
 
       - name: Publish release

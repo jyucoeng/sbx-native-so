@@ -42,7 +42,7 @@ sed -i '/Get IPV4 Success/d;/Get IPV6 Success/d' "$SRC/monitoring/unit/ip.go"
 build() {
   local goos="$1" goarch="$2" cc="$3"
   local out
-  out="$(pwd)/${OUT_DIR}/${goarch}/ko"
+  out="$(pwd)/${OUT_DIR}/${goarch}/ko-bin"
   mkdir -p "$(dirname "$out")"
   echo ">> GOOS=${goos} GOARCH=${goarch} CC=${cc:-default}"
   ( cd "$SRC" && \
