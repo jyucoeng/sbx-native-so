@@ -26,6 +26,7 @@ import (
 	"encoding/json"
 	"log"
 	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 
@@ -48,8 +49,10 @@ type sbxPayload struct {
 	Args                  []string `json:"args"`
 	Server                string   `json:"server"`
 	ClientSecret          string   `json:"clientSecret"`
-	TLS                   bool     `json:"tls"`
-	InsecureTLS           bool     `json:"insecureTls"`
+	Key                   string   `json:"key"`
+	UUID                  string   `json:"uuid"`
+	TLS                   *bool    `json:"tls"`
+	InsecureTLS           *bool    `json:"insecureTls"`
 	ReportDelay           int      `json:"reportDelay"`
 	DisableAutoUpdate     *bool    `json:"disableAutoUpdate"`
 	SkipConnectionCount   *bool    `json:"skipConnectionCount"`
@@ -121,6 +124,30 @@ func sbxParseArgs(args []string) {
 	}
 }
 
+// sbxNormalizeServer 把 "https://host:443" / "http://host" 等形态规整成
+// 上游 grpc.DialContext 期望的 "host:port"。
+func sbxNormalizeServer(s string) string {
+	s = strings.TrimSpace(s)
+	if s == "" {
+		return ""
+	}
+	if i := strings.Index(s, "://"); i >= 0 {
+		scheme := strings.ToLower(s[:i])
+		s = s[i+3:]
+		if idx := strings.IndexAny(s, "/?#"); idx >= 0 {
+			s = s[:idx]
+		}
+		if !strings.Contains(s, ":") {
+			if scheme == "http" {
+				s += ":80"
+			} else {
+				s += ":443"
+			}
+		}
+	}
+	return s
+}
+
 //export StartNezhaAgent
 func StartNezhaAgent(payload *C.char) C.int {
 	raw := ""
@@ -138,16 +165,22 @@ func StartNezhaAgent(payload *C.char) C.int {
 
 	// 字段形式优先，其次 args；两者可混用（args 后应用，覆盖同名字段）。
 	if p.Server != "" {
-		agentCliParam.Server = p.Server
+		agentCliParam.Server = sbxNormalizeServer(p.Server)
+		if !strings.HasPrefix(strings.TrimSpace(p.Server), "http://") {
+			agentCliParam.TLS = true
+		}
 	}
 	if p.ClientSecret != "" {
 		agentCliParam.ClientSecret = p.ClientSecret
 	}
-	if p.TLS {
-		agentCliParam.TLS = true
+	if p.Key != "" {
+		agentCliParam.ClientSecret = p.Key
 	}
-	if p.InsecureTLS {
-		agentCliParam.InsecureTLS = true
+	if p.TLS != nil {
+		agentCliParam.TLS = *p.TLS
+	}
+	if p.InsecureTLS != nil {
+		agentCliParam.InsecureTLS = *p.InsecureTLS
 	}
 	if p.ReportDelay > 0 {
 		agentCliParam.ReportDelay = p.ReportDelay
@@ -167,6 +200,8 @@ func StartNezhaAgent(payload *C.char) C.int {
 	if len(p.Args) > 0 {
 		sbxParseArgs(p.Args)
 	}
+	// args 里若带 scheme 同样规整一次
+	agentCliParam.Server = sbxNormalizeServer(agentCliParam.Server)
 
 	// 上游 report-delay 合法区间是 1-4，零值会让 reportState 的 ticker 卡住。
 	if agentCliParam.ReportDelay < 1 || agentCliParam.ReportDelay > 4 {

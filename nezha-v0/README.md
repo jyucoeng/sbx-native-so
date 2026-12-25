@@ -47,15 +47,18 @@ int StopNezhaAgent(void);            // 标记停止（上游重连循环无中�
 }
 ```
 
+也可简写为 `{"server":"https://panel.example.com:443","key":"<agent secret>"}`：
+`https://` 前缀会自动转成 `host:443` 并开启 `tls`，`key` 等价于 `clientSecret`。
+
 两者可混用，`args` 最后应用、优先。
 
 ## 参数对照（上游 flag）
 
 | payload | 上游参数 | 说明 |
 | --- | --- | --- |
-| `server` | `-s` / `--server` | 面板 gRPC 地址，默认 `localhost:5555` |
-| `clientSecret` | `-p` / `--password` | agent secret，必填 |
-| `tls` | `--tls` | 启用 TLS |
+| `server` | `-s` / `--server` | 面板 gRPC 地址，支持 `https://host:443` 自动规整 |
+| `clientSecret` / `key` | `-p` / `--password` | agent secret，必填 |
+| `tls` | `--tls` | 启用 TLS；`server` 以 `https://` 开头时自动置 true |
 | `insecureTls` | `-k` / `--insecure` | 跳过证书校验 |
 | `reportDelay` | `--report-delay` | 上报间隔，合法区间 1–4，越界自动回 4 |
 | `skipConnectionCount` | `--skip-conn` | 不统计连接数 |

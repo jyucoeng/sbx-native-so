@@ -11,7 +11,7 @@
 | --- | --- | --- | --- |
 | `komari/` | `ko.so` / `ko-arm64.so` | [komari-agent](https://github.com/komari-monitor/komari-agent) 1.6.20 | `StartKomariAgent` / `StopKomariAgent` |
 | `nezha-v1/` | `nz-v1.so` / `nz-v1-arm64.so` | [nezhahq/agent](https://github.com/nezhahq/agent) v2.5.2 | `StartNezhaAgent` / `StopNezhaAgent` |
-| `nezha-v0/` | `nz-v0.so` / `nz-v0-arm64.so` | [nezhahq/agent](https://github.com/nezhahq/agent) v0.18.5 | `StartNezhaAgent` / `StopNezhaAgent` |
+| `nezha-v0/` | `nz-v0.so` / `nz-v0-arm64.so` | [nezhahq/agent](https://github.com/nezhahq/agent) v0.20.5 | `StartNezhaAgent` / `StopNezhaAgent` |
 | `sing-box/` | `sbx.so` / `sbx-arm64.so` | [SagerNet/sing-box](https://github.com/SagerNet/sing-box) v1.13.14 | `StartSingBox` / `StopSingBox` |
 | `cloudflared/` | `bot.so` / `bot-arm64.so` | [cloudflare/cloudflared](https://github.com/cloudflare/cloudflared) 2026.12.0 | `StartCloudflared` / `StopCloudflared` |
 
@@ -55,7 +55,7 @@ ko  -e https://<panel> -t <token> -i 3.0 --month-rotate 1 -u --disable-auto-upda
 | --- | --- | --- | --- |
 | komari | `KOMARI_AGENT_VERSION` | `1.6.20` | `1.6.20` |
 | nezha v1 | `NEZHA_V1_VERSION` | `v2.5.2` | `2.5.2`（去掉 `v`） |
-| nezha v0 | `NEZHA_V0_VERSION` | `v0.18.5` | `0.18.5` |
+| nezha v0 | `NEZHA_V0_VERSION` | `v0.20.5` | `0.20.5`（去掉 `v`） |
 | sing-box | `SING_BOX_VERSION` | `v1.13.14`（对齐 `singbox-tools/sb.sh`） | — |
 | cloudflared | `CLOUDFLARED_VERSION` | `2026.12.0` | `2026.12.0` |
 
@@ -63,7 +63,7 @@ ko  -e https://<panel> -t <token> -i 3.0 --month-rotate 1 -u --disable-auto-upda
 
 ```bash
 NEZHA_V1_VERSION=v2.5.2 NEZHA_V1_DISPLAY_VERSION=9.9.9 ./nezha-v1/build.sh linux
-NEZHA_V0_DISPLAY_VERSION=0.18.5 ./nezha-v0/build.sh linux
+NEZHA_V0_DISPLAY_VERSION=0.20.5 ./nezha-v0/build.sh linux
 ```
 
 本地构建直接给环境变量；CI 到 **Actions → Build shared libraries → Run workflow**，

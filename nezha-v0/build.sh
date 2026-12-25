@@ -4,14 +4,14 @@
 #   ./build.sh              # 当前平台
 #   ./build.sh linux        # linux/amd64 + linux/arm64（需要 zig）
 #
-# 做法：拉上游 v0.18.5 源码 → 注入 sbx_export.go（同属 package main，带 //export）
+# 做法：拉上游 v0.20.5 源码 → 注入 sbx_export.go（同属 package main，带 //export）
 # → go build -buildmode=c-shared。不改上游任何一行代码。
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION="${NEZHA_V0_VERSION:-v0.18.5}"
+VERSION="${NEZHA_V0_VERSION:-v0.20.5}"
 # 上报给面板的版本号，可与源码版本不同
-DISPLAY_VERSION="${NEZHA_V0_DISPLAY_VERSION:-$VERSION}"
+DISPLAY_VERSION="${NEZHA_V0_DISPLAY_VERSION:-${VERSION#v}}"
 WORK="${WORK:-/tmp/nezha-v0-build}"
 MODE="${1:-native}"
 OUT_DIR="${OUT_DIR:-dist}"

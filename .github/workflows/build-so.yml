@@ -21,9 +21,9 @@ on:
         required: false
         default: ''
       nezha_v0_version:
-        description: 'nezhahq/agent (v0) 版本（如 v0.18.5）'
+        description: 'nezhahq/agent (v0) 版本（如 v0.20.5）'
         required: false
-        default: 'v0.18.5'
+        default: 'v0.20.5'
       sing_box_version:
         description: 'sing-box 版本（如 v1.13.14）'
         required: false
@@ -74,7 +74,7 @@ jobs:
         env:
           CGO_ENABLED: '1'
           GOPROXY: https://goproxy.cn,direct
-          NEZHA_V0_VERSION: ${{ inputs.nezha_v0_version || 'v0.18.5' }}
+          NEZHA_V0_VERSION: ${{ inputs.nezha_v0_version || 'v0.20.5' }}
           NEZHA_V0_DISPLAY_VERSION: ${{ inputs.nezha_v0_display_version || '' }}
         run: |
           chmod +x nezha-v0/build.sh
