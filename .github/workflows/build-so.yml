@@ -198,13 +198,13 @@ jobs:
           cp artifacts/bot-amd64/bot.so              out/bot.so
           cp artifacts/bot-arm64/bot.so              out/bot-arm64.so
           cp artifacts/bins-amd64/sbx-bin.gz      out/sbx-bin.gz
-          cp artifacts/bins-arm64/sbx-bin-arm64.gz out/sbx-bin-arm64.gz
+          cp artifacts/bins-arm64/sbx-bin.gz out/sbx-bin.gz
           cp artifacts/bins-amd64/bot-bin.gz      out/bot-bin.gz
-          cp artifacts/bins-arm64/bot-bin-arm64.gz out/bot-bin-arm64.gz
+          cp artifacts/bins-arm64/bot-bin.gz out/bot-bin.gz
           cp artifacts/bins-amd64/nz-bin.gz       out/nz-bin.gz
-          cp artifacts/bins-arm64/nz-bin-arm64.gz out/nz-bin-arm64.gz
+          cp artifacts/bins-arm64/nz-bin.gz out/nz-bin.gz
           cp artifacts/bins-amd64/ko-bin.gz       out/ko-bin.gz
-          cp artifacts/bins-arm64/ko-bin-arm64.gz out/ko-bin-arm64.gz
+          cp artifacts/bins-arm64/ko-bin.gz out/ko-bin.gz
           ls -lh out/
 
       - name: Publish release
